@@ -1,0 +1,65 @@
+﻿@{
+    Layout = "_Layout";
+}
+
+<!-- ===== Заголовок панелі ===== -->
+<div class="level mb-0">
+    <div class="level-left">
+        <div>
+            <h1 class="title is-4 mb-1">Панель магазину</h1>
+            <p class="has-text-grey is-size-7">Ви увійшли як <strong>@User.Identity?.Name</strong></p>
+        </div>
+    </div>
+    <div class="level-right">
+        <form asp-controller="Account" asp-action="Logout" method="post">
+            <button type="submit" class="button is-light is-rounded is-small">
+                <span class="icon"><i class="fa-solid fa-right-from-bracket"></i></span>
+                <span>Вийти</span>
+            </button>
+        </form>
+    </div>
+</div>
+
+<!-- ===== Вкладки: прокручують до блоку ===== -->
+<div class="admin-sticky mb-4">
+    <div class="tabs is-toggle is-toggle-rounded admin-tabs mb-0">
+        <ul>
+            <li class="is-active">
+                <a href="#overview">
+                    <span class="icon"><i class="fa-solid fa-chart-pie"></i></span><span>Огляд</span>
+                </a>
+            </li>
+            <li>
+                <a href="#orders">
+                    <span class="icon"><i class="fa-solid fa-box"></i></span><span>Замовлення</span>
+                </a>
+            </li>
+            <li>
+                <a href="#products">
+                    <span class="icon"><i class="fa-solid fa-spa"></i></span><span>Товари</span>
+                </a>
+            </li>
+            <li>
+                <a href="#categories">
+                    <span class="icon"><i class="fa-solid fa-tags"></i></span><span>Категорії</span>
+                </a>
+            </li>
+            <li>
+                <a href="#customers">
+                    <span class="icon"><i class="fa-solid fa-users"></i></span><span>Клієнти</span>
+                </a>
+            </li>
+            <li>
+                <a href="#reports">
+                    <span class="icon"><i class="fa-solid fa-chart-line"></i></span><span>Звіти</span>
+                </a>
+            </li>
+        </ul>
+    </div>
+</div>
+
+@RenderBody()
+
+@section Scripts {
+    @await RenderSectionAsync("Scripts", required: false)
+}

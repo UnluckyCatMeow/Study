@@ -1,0 +1,50 @@
+﻿@model FlowerShop.ViewModels.LoginViewModel
+@{
+    ViewData["Title"] = "Вхід";
+}
+
+<div class="columns is-centered mt-5">
+    <div class="column is-5-tablet is-4-desktop">
+        <div class="box p-6">
+            <p class="has-text-centered is-size-1 mb-2">🌷</p>
+            <h1 class="title is-4 has-text-centered">Вхід до панелі магазину</h1>
+
+            @if (ViewBag.Error != null)
+            {
+                <div class="notification is-danger is-light">@ViewBag.Error</div>
+            }
+
+            <form asp-action="Login" method="post">
+                <input type="hidden" asp-for="ReturnUrl" />
+
+                <div class="field">
+                    <label class="label" asp-for="Username"></label>
+                    <div class="control has-icons-left">
+                        <input class="input" asp-for="Username" placeholder="admin" />
+                        <span class="icon is-left"><i class="fa-solid fa-user"></i></span>
+                    </div>
+                    <span class="help is-danger" asp-validation-for="Username"></span>
+                </div>
+
+                <div class="field">
+                    <label class="label" asp-for="Password"></label>
+                    <div class="control has-icons-left">
+                        <input class="input" asp-for="Password" />
+                        <span class="icon is-left"><i class="fa-solid fa-lock"></i></span>
+                    </div>
+                    <span class="help is-danger" asp-validation-for="Password"></span>
+                </div>
+
+                <div class="field mt-5">
+                    <button type="submit" class="button is-primary is-fullwidth is-rounded">
+                        Увійти
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

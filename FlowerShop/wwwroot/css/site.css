@@ -1,0 +1,244 @@
+/* ===== Кольори і шрифт для Bulma ===== */
+:root {
+    --bulma-primary-h: 340deg;
+    --bulma-primary-s: 75%;
+    --bulma-primary-l: 65%;
+    --bulma-link-h: 340deg;
+    --bulma-link-s: 60%;
+    --bulma-link-l: 55%;
+    --bulma-family-primary: "Nunito", system-ui, sans-serif;
+}
+
+
+body {
+    font-family: "Nunito", system-ui, sans-serif;
+    background-color: #fff7fa;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+main {
+    flex: 1;
+}
+
+    main.section {
+        padding-top: 1.25rem;
+    }
+
+/* ===== Верхнє меню ===== */
+.navbar {
+    background-color: #ffffff;
+}
+
+.brand {
+    font-weight: 800;
+    font-size: 1.15rem;
+    color: hsl(340, 60%, 55%) !important;
+}
+
+/* ===== Картки і поля ===== */
+.box,
+.card {
+    border-radius: 1.25rem;
+    box-shadow: 0 8px 24px rgba(233, 30, 99, 0.08);
+}
+
+.button,
+.input,
+.select select,
+.textarea {
+    border-radius: 0.75rem;
+}
+
+/* ===== Панель магазину ===== */
+.admin-sticky {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    background-color: #fff7fa;
+    padding: 0.75rem 0;
+}
+
+.admin-tabs a {
+    border-radius: 999px !important;
+}
+
+.admin-section {
+    scroll-margin-top: 5rem;
+    margin-bottom: 3rem;
+}
+
+    .admin-section .table {
+        background-color: transparent;
+    }
+
+/* ===== Мініатюри фото товарів ===== */
+.thumb {
+    width: 56px;
+    height: 56px;
+    border-radius: 0.75rem;
+    background-color: #fff0f5;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+}
+
+    .thumb img {
+        max-width: 100%;
+        max-height: 100%;
+        object-fit: contain;
+    }
+
+.row-hidden {
+    opacity: 0.5;
+}
+
+.price-old {
+    text-decoration: line-through;
+    color: #b5b5b5;
+}
+
+/* ===== Спливаючі повідомлення ===== */
+.toast-area {
+    position: fixed;
+    right: 1.5rem;
+    bottom: 1.5rem;
+    z-index: 100;
+    max-width: 380px;
+}
+
+    .toast-area .notification {
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+        padding-right: 3rem;
+    }
+
+        .toast-area .notification .delete {
+            top: 0.75rem;
+            right: 0.75rem;
+        }
+
+/* ===== Низ сторінки ===== */
+.footer {
+    background-color: transparent;
+    padding: 2rem 1.5rem;
+    color: #b08a98;
+}
+
+
+/* ===== Картки огляду ===== */
+.stat-card {
+    display: block;
+    height: 100%;
+    color: #4a4a4a;
+    transition: transform 0.15s;
+}
+
+    .stat-card:hover {
+        transform: translateY(-3px); /* картка трохи «підстрибує» під мишкою */
+    }
+
+.stat-label {
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: #7a6670;
+}
+
+.stat-value {
+    font-size: 2rem;
+    font-weight: 800;
+    line-height: 1.2;
+    margin: 0.25rem 0;
+}
+
+.stat-hint {
+    font-size: 0.75rem;
+    color: #9a8790;
+}
+
+.stat-pink {
+    background-color: #ffe4ee !important;
+}
+
+.stat-lilac {
+    background-color: #efe6ff !important;
+}
+
+.stat-mint {
+    background-color: #e2f6ec !important;
+}
+
+.stat-peach {
+    background-color: #ffeede !important;
+}
+
+.stat-warn {
+    background-color: #fff1d6 !important;
+}
+
+/* ===== Банер каталогу (вужчий і світліший) ===== */
+.catalog-hero {
+    background-color: rgba(240, 98, 146, 0.07);
+    border-radius: 1.5rem;
+    max-width: 640px;
+    margin: 0 auto 1.5rem;
+}
+
+/* ===== Картки букетів ===== */
+.product-card {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    transition: transform 0.15s;
+}
+
+    .product-card:hover {
+        transform: translateY(-4px);
+    }
+
+.product-image {
+    position: relative;
+    background-color: #fff0f5;
+    aspect-ratio: 1 / 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+    font-size: 3rem;
+}
+
+    .product-image img {
+        max-width: 100%;
+        max-height: 100%;
+        object-fit: contain;
+    }
+
+    .product-image .discount {
+        position: absolute;
+        top: 0.75rem;
+        left: 0.75rem;
+    }
+
+.out-of-stock img {
+    filter: grayscale(0.8);
+    opacity: 0.6;
+}
+
+.product-card .card-content {
+    flex: 1;
+}
+
+.product-card .card-footer {
+    border-top: none;
+}
+
+.report-box {
+    height: 100%;
+}
+
+.report-scroll {
+    max-height: 260px;
+    overflow-y: auto;
+}

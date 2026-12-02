@@ -1,0 +1,38 @@
+@host = http://localhost:5177
+
+### 1. GET Ч ус≥ товари
+GET {{host}}/api/products
+
+### 2. GET Ч один товар
+GET {{host}}/api/products/1
+
+### 3. POST Ч створити товар
+POST {{host}}/api/products
+Content-Type: application/json
+
+{
+  "name": "“естовий букет",
+  "description": "—творено через API",
+  "price": 750,
+  "stockQuantity": 5,
+  "discountPercent": 0,
+  "isActive": true,
+  "categoryIds": [1]
+}
+
+### 4. PUT Ч оновити товар
+PUT {{host}}/api/products/13
+Content-Type: application/json
+
+{
+  "name": "“естовий букет (оновлений)",
+  "description": "«м≥нено через API",
+  "price": 800,
+  "stockQuantity": 3,
+  "discountPercent": 10,
+  "isActive": true,
+  "categoryIds": [1, 4]
+}
+
+### 5. DELETE Ч видалити товар
+DELETE {{host}}/api/products/13

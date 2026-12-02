@@ -1,0 +1,82 @@
+﻿@inject FlowerShop.Services.CartService Cart
+@{
+    var cartCount = Cart.Count();
+}
+<!DOCTYPE html>
+<html lang="uk" data-theme="light">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] — Квітковий магазин</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bulma@1/css/bulma.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@@fortawesome/fontawesome-free@6/css/all.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    <!-- ===== Верхнє меню ===== -->
+    <nav class="navbar has-shadow" role="navigation">
+        <div class="container">
+            <div class="navbar-brand">
+                <a class="navbar-item brand" href="/">🌸&nbsp;Квітковий магазин</a>
+                <a role="button" class="navbar-burger" data-target="mainMenu" aria-label="menu">
+                    <span></span><span></span><span></span><span></span>
+                </a>
+            </div>
+            <div id="mainMenu" class="navbar-menu">
+                <div class="navbar-end">
+                    <a class="navbar-item" href="/">
+                        <span class="icon has-text-primary"><i class="fa-solid fa-seedling"></i></span>
+                        <span>Каталог</span>
+                    </a>
+                    <a class="navbar-item" href="/Cart">
+                        <span class="icon has-text-primary"><i class="fa-solid fa-basket-shopping"></i></span>
+                        <span>Кошик</span>
+                        @if (cartCount > 0)
+                        {
+                            <span class="tag is-primary is-rounded ml-2">@cartCount</span>
+                        }
+                    </a>
+                    <a class="navbar-item" href="/Admin">
+                        <span class="icon has-text-primary"><i class="fa-solid fa-gear"></i></span>
+                        <span>Панель магазину</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- ===== Вміст сторінки ===== -->
+    <main class="section">
+        <div class="container">
+            @RenderBody()
+        </div>
+    </main>
+
+    <!-- ===== Спливаючі повідомлення ===== -->
+    <div class="toast-area">
+        @if (TempData["Success"] != null)
+        {
+            <div class="notification is-success is-light">
+                <button class="delete"></button>@TempData["Success"]
+            </div>
+        }
+        @if (TempData["Error"] != null)
+        {
+            <div class="notification is-danger is-light">
+                <button class="delete"></button>@TempData["Error"]
+            </div>
+        }
+    </div>
+
+    <footer class="footer has-text-centered">
+        <p>🌷 Квітковий магазин · @DateTime.Now.Year</p>
+    </footer>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

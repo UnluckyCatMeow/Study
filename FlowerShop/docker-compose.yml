@@ -1,0 +1,57 @@
+﻿services:
+  db:
+    image: postgres:15
+    container_name: flower_db
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      TZ: Europe/Kyiv
+      PGTZ: Europe/Kyiv
+    ports:
+      - "5440:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - flower_network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U admin -d flower_shop"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      
+  pgadmin:
+    image: dpage/pgadmin4
+    container_name: flower_pgadmin
+    restart: unless-stopped
+    env_file: .env
+    ports:
+      - "5050:80"
+    volumes:
+      - ./pgadmin/servers.json:/pgadmin4/servers.json
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - flower_network
+      
+  app:
+    build: .
+    container_name: flower_app
+    restart: unless-stopped
+    environment:
+      ConnectionStrings__postgres: "Host=db;Port=5432;Database=${POSTGRES_DB};Username=${POSTGRES_USER};Password=${POSTGRES_PASSWORD}"
+      ASPNETCORE_ENVIRONMENT: Production
+      TZ: Europe/Kyiv
+    ports:
+      - "8080:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - flower_network
+
+volumes:
+  postgres_data:
+
+networks:
+  flower_network:

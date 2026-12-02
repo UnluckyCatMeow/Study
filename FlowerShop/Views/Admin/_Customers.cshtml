@@ -1,0 +1,120 @@
+﻿@model List<Customer>
+
+<section id="customers" class="admin-section">
+    <!-- Заголовок і кнопка «Додати» -->
+    <div class="level mb-3">
+        <div class="level-left">
+            <h2 class="title is-4">Клієнти</h2>
+        </div>
+        <div class="level-right">
+            <button type="button" class="button is-primary is-rounded"
+                    data-open-modal="customerModal" data-title="Новий клієнт">
+                <span class="icon"><i class="fa-solid fa-plus"></i></span>
+                <span>Додати</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Таблиця клієнтів -->
+    <div class="box">
+        <div class="table-container">
+            <table class="table is-fullwidth is-hoverable">
+                <thead>
+                    <tr>
+                        <th>Клієнт</th>
+                        <th>Телефон</th>
+                        <th>Пошта</th>
+                        <th class="has-text-centered">Замовлень</th>
+                        <th>Доданий</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var customer in Model)
+                    {
+                        <tr>
+                            <td><strong>@customer.FullName</strong></td>
+                            <td>@customer.Phone</td>
+                            <td class="has-text-grey">@(customer.Email ?? "—")</td>
+                            <td class="has-text-centered">
+                                <span class="tag is-primary is-light is-rounded">@customer.Orders.Count</span>
+                            </td>
+                            <td>@customer.CreatedAt.ToString("dd.MM.yyyy")</td>
+                            <td>
+                                <div class="buttons is-right" style="flex-wrap: nowrap;">
+                                    <button type="button" class="button is-small is-light is-rounded" title="Редагувати"
+                                            data-open-modal="customerModal" data-title="Редагувати клієнта"
+                                            data-values="@JsonSerializer.Serialize(new { customer.Id, customer.LastName, customer.FirstName, customer.Phone, customer.Email })">
+                                        <span class="icon"><i class="fa-solid fa-pen"></i></span>
+                                    </button>
+                                    <form asp-action="DeleteCustomer" asp-route-id="@customer.Id" method="post"
+                                          data-confirm="Видалити клієнта @customer.FullName?">
+                                        <button type="submit" class="button is-small is-danger is-light is-rounded" title="Видалити">
+                                            <span class="icon"><i class="fa-solid fa-trash"></i></span>
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Спливаюче вікно з формою клієнта -->
+    <div id="customerModal" class="modal">
+        <div class="modal-background" data-close-modal></div>
+        <form asp-action="SaveCustomer" method="post" class="modal-card">
+            <header class="modal-card-head">
+                <p class="modal-card-title" data-modal-title>Новий клієнт</p>
+                <button type="button" class="delete" data-close-modal aria-label="close"></button>
+            </header>
+            <section class="modal-card-body">
+                <input type="hidden" name="Id" value="0" data-default="0" />
+
+                <div class="columns">
+                    <div class="column">
+                        <div class="field">
+                            <label class="label">Прізвище</label>
+                            <div class="control">
+                                <input class="input" name="LastName" maxlength="50" required />
+                            </div>
+                        </div>
+                    </div>
+                    <div class="column">
+                        <div class="field">
+                            <label class="label">Ім'я</label>
+                            <div class="control">
+                                <input class="input" name="FirstName" maxlength="50" required />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="field">
+                    <label class="label">Телефон</label>
+                    <div class="control has-icons-left">
+                        <input class="input" name="Phone" placeholder="+380XXXXXXXXX"
+                               pattern="\+380[0-9]{9}" title="Формат: +380XXXXXXXXX" required />
+                        <span class="icon is-left"><i class="fa-solid fa-phone"></i></span>
+                    </div>
+                </div>
+
+                <div class="field">
+                    <label class="label">Пошта (необов'язково)</label>
+                    <div class="control has-icons-left">
+                        <input class="input" type="email" name="Email" maxlength="100" />
+                        <span class="icon is-left"><i class="fa-solid fa-envelope"></i></span>
+                    </div>
+                </div>
+            </section>
+            <footer class="modal-card-foot">
+                <div class="buttons">
+                    <button type="submit" class="button is-primary is-rounded">Зберегти</button>
+                    <button type="button" class="button is-rounded" data-close-modal>Скасувати</button>
+                </div>
+            </footer>
+        </form>
+    </div>
+</section>

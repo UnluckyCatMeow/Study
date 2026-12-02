@@ -1,0 +1,225 @@
+﻿@model AdminViewModel
+
+<section id="products" class="admin-section">
+    <div class="level mb-3">
+        <div class="level-left">
+            <h2 class="title is-4">Товари</h2>
+        </div>
+        <div class="level-right">
+            <button type="button" class="button is-primary is-rounded"
+                    data-open-modal="productModal" data-title="Новий товар">
+                <span class="icon"><i class="fa-solid fa-plus"></i></span>
+                <span>Додати</span>
+            </button>
+        </div>
+    </div>
+
+    <div class="box">
+        <div class="table-container">
+            <table class="table is-fullwidth is-hoverable">
+                <thead>
+                    <tr>
+                        <th></th>
+                        <th>Назва</th>
+                        <th>Категорії</th>
+                        <th>Ціна</th>
+                        <th class="has-text-centered">Склад</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var product in Model.Products)
+                    {
+                        <tr class="@(product.IsActive ? "" : "row-hidden")">
+                            <td>
+                                <div class="thumb">
+                                    @if (product.ImageUrl != null)
+                                    {
+                                        <img src="@product.ImageUrl" alt="@product.Name" />
+                                    }
+                                    else
+                                    {
+                                        <span>🌸</span>
+                                    }
+                                </div>
+                            </td>
+
+                            <td>
+                                <strong>@product.Name</strong>
+                                @if (!product.IsActive)
+                                {
+                                    <span class="tag is-light is-rounded ml-1">приховано</span>
+                                }
+                                <p class="is-size-7 has-text-grey">@product.Description</p>
+                            </td>
+
+                            <td>
+                                <div class="tags">
+                                    @foreach (var link in product.ProductCategories)
+                                    {
+                                        <span class="tag is-primary is-light is-rounded">@link.Category.Name</span>
+                                    }
+                                </div>
+                            </td>
+
+                            <td style="white-space: nowrap;">
+                                @if (product.DiscountPercent > 0)
+                                {
+                                    <span class="price-old">@product.Price.ToString("#,0.00")</span><br />
+                                    <strong>@product.FinalPrice.ToString("#,0.00") грн</strong>
+                                    <span class="tag is-warning is-light is-rounded">−@product.DiscountPercent%</span>
+                                }
+                                else
+                                {
+                                    <strong>@product.Price.ToString("#,0.00") грн</strong>
+                                }
+                            </td>
+
+                            <td class="has-text-centered">
+                                @if (product.StockQuantity == 0)
+                                {
+                                    <span class="tag is-danger is-light is-rounded">немає</span>
+                                }
+                                else if (product.StockQuantity < 5)
+                                {
+                                    <span class="tag is-warning is-light is-rounded">@product.StockQuantity шт.</span>
+                                }
+                                else
+                                {
+                                    <span class="tag is-success is-light is-rounded">@product.StockQuantity шт.</span>
+                                }
+                            </td>
+
+                            <td>
+                                <div class="buttons is-right" style="flex-wrap: nowrap;">
+                                    <button type="button" class="button is-small is-light is-rounded" title="Редагувати"
+                                            data-open-modal="productModal" data-title="Редагувати товар"
+                                            data-values="@JsonSerializer.Serialize(new {
+                                                product.Id, product.Name, product.Description, product.Price,
+                                                product.StockQuantity, product.DiscountPercent, product.ImageUrl,
+                                                product.IsActive,
+                                                CategoryIds = product.ProductCategories.Select(pc => pc.CategoryId) })">
+                                        <span class="icon"><i class="fa-solid fa-pen"></i></span>
+                                    </button>
+
+                                    <form asp-action="ToggleProduct" asp-route-id="@product.Id" method="post">
+                                        <button type="submit" class="button is-small is-light is-rounded"
+                                                title="@(product.IsActive ? "Приховати з каталогу" : "Показати в каталозі")">
+                                            <span class="icon">
+                                                <i class="fa-solid @(product.IsActive ? "fa-eye" : "fa-eye-slash")"></i>
+                                            </span>
+                                        </button>
+                                    </form>
+
+                                    <form asp-action="DeleteProduct" asp-route-id="@product.Id" method="post"
+                                          data-confirm="Видалити товар «@product.Name»?">
+                                        <button type="submit" class="button is-small is-danger is-light is-rounded" title="Видалити">
+                                            <span class="icon"><i class="fa-solid fa-trash"></i></span>
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div id="productModal" class="modal">
+        <div class="modal-background" data-close-modal></div>
+        <form asp-action="SaveProduct" method="post" class="modal-card">
+            <header class="modal-card-head">
+                <p class="modal-card-title" data-modal-title>Новий товар</p>
+                <button type="button" class="delete" data-close-modal aria-label="close"></button>
+            </header>
+
+            <section class="modal-card-body">
+                <input type="hidden" name="Id" value="0" data-default="0" />
+
+                <div class="field">
+                    <label class="label">Назва</label>
+                    <div class="control">
+                        <input class="input" name="Name" maxlength="100" required />
+                    </div>
+                </div>
+
+                <div class="field">
+                    <label class="label">Опис</label>
+                    <div class="control">
+                        <textarea class="textarea" name="Description" rows="2"></textarea>
+                    </div>
+                </div>
+
+                <div class="columns">
+                    <div class="column">
+                        <div class="field">
+                            <label class="label">Ціна, грн</label>
+                            <div class="control">
+                                <input class="input" type="number" name="Price" min="0.01" step="0.01" required />
+                            </div>
+                        </div>
+                    </div>
+                    <div class="column">
+                        <div class="field">
+                            <label class="label">На складі, шт.</label>
+                            <div class="control">
+                                <input class="input" type="number" name="StockQuantity" min="0" step="1" value="0" required />
+                            </div>
+                        </div>
+                    </div>
+                    <div class="column">
+                        <div class="field">
+                            <label class="label">Знижка, %</label>
+                            <div class="control">
+                                <input class="input" type="number" name="DiscountPercent" min="0" max="90" step="1" value="0" required />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="field">
+                    <label class="label">Фото</label>
+                    <div class="control">
+                        <div class="select is-fullwidth">
+                            <select name="ImageUrl">
+                                <option value="">— без фото —</option>
+                                @foreach (var image in Model.ProductImages)
+                                {
+                                    <option value="@image">@System.IO.Path.GetFileName(image)</option>
+                                }
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="field">
+                    <label class="label">Категорії</label>
+                    <div class="control">
+                        @foreach (var category in Model.Categories)
+                        {
+                            <label class="checkbox mr-4 mb-2">
+                                <input type="checkbox" name="CategoryIds" value="@category.Id" />
+                                @category.Name
+                            </label>
+                        }
+                    </div>
+                </div>
+
+                <div class="field">
+                    <label class="checkbox">
+                        <input type="checkbox" name="IsActive" value="true" checked />
+                        Показувати в каталозі
+                    </label>
+                </div>
+            </section>
+
+            <footer class="modal-card-foot">
+                <div class="buttons">
+                    <button type="submit" class="button is-primary is-rounded">Зберегти</button>
+                    <button type="button" class="button is-rounded" data-close-modal>Скасувати</button>
+                </div>
+            </footer>
+        </form>
+    </div>
+</section>

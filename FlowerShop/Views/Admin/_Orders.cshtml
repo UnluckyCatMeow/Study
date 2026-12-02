@@ -1,0 +1,125 @@
+﻿@model AdminViewModel
+
+<section id="orders" class="admin-section">
+    <h2 class="title is-4 mb-3">Замовлення</h2>
+
+    <!-- Фільтр за статусом -->
+    <div class="buttons mb-3">
+        <a href="/Admin#orders"
+           class="button is-small is-rounded @(Model.StatusFilter == null ? "is-primary" : "is-light")">
+            Усі (@Model.Orders.Count)
+        </a>
+        @foreach (var status in Enum.GetValues<OrderStatus>())
+        {
+            <a href="/Admin?status=@status#orders"
+               class="button is-small is-rounded @(Model.StatusFilter == status ? "is-primary" : "is-light")">
+                @status.ToUkrainian() (@Model.Orders.Count(o => o.Status == status))
+            </a>
+        }
+    </div>
+
+    <!-- Таблиця замовлень -->
+    <div class="box">
+        <div class="table-container">
+            <table class="table is-fullwidth is-hoverable">
+                <thead>
+                    <tr>
+                        <th>№</th>
+                        <th>Клієнт</th>
+                        <th>Оформлено</th>
+                        <th>Доставка</th>
+                        <th>Сума</th>
+                        <th>Статус</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model.FilteredOrders.Count == 0)
+                    {
+                        <tr><td colspan="7" class="has-text-centered has-text-grey">Замовлень немає</td></tr>
+                    }
+
+                    @foreach (var order in Model.FilteredOrders)
+                    {
+                        <!-- Основний рядок -->
+                        <tr>
+                            <td><strong>№@order.Id</strong></td>
+                            <td>
+                                @order.Customer.FullName
+                                <p class="is-size-7 has-text-grey">@order.Customer.Phone</p>
+                            </td>
+                            <td>@order.CreatedAt.ToString("dd.MM.yyyy HH:mm")</td>
+                            <td>
+                                @(order.DeliveryDate?.ToString("dd.MM.yyyy HH:mm") ?? "—")
+                                <p class="is-size-7 has-text-grey">@(order.DeliveryAddress ?? "самовивіз")</p>
+                            </td>
+                            <td style="white-space: nowrap;"><strong>@order.Total.ToString("#,0.00") грн</strong></td>
+                            <td>
+                                @if (order.Status == OrderStatus.Delivered)
+                                {
+                                    <span class="tag is-light is-rounded @order.Status.ToColor()">@order.Status.ToUkrainian()</span>
+                                }
+                                else
+                                {
+                                    <form asp-action="ChangeOrderStatus" asp-route-id="@order.Id" method="post">
+                                        <div class="select is-small is-rounded">
+                                            <select name="status" data-autosubmit>
+                                                @foreach (var status in Enum.GetValues<OrderStatus>())
+                                                {
+                                                    <option value="@status" selected="@(status == order.Status)">@status.ToUkrainian()</option>
+                                                }
+                                            </select>
+                                        </div>
+                                    </form>
+                                }
+                            </td>
+                            <td>
+                                <div class="buttons is-right" style="flex-wrap: nowrap;">
+                                    <button type="button" class="button is-small is-light is-rounded"
+                                            data-toggle="details-@order.Id">
+                                        <span class="icon"><i class="fa-solid fa-chevron-down"></i></span>
+                                        <span>Деталі</span>
+                                    </button>
+                                    <form asp-action="DeleteOrder" asp-route-id="@order.Id" method="post"
+                                          data-confirm="Видалити замовлення №@order.Id? Якщо воно ще не виконане, букети повернуться на склад.">
+                                        <button type="submit" class="button is-small is-danger is-light is-rounded" title="Видалити">
+                                            <span class="icon"><i class="fa-solid fa-trash"></i></span>
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+
+                        <!-- Рядок з деталями (спочатку схований) -->
+                        <tr id="details-@order.Id" class="is-hidden">
+                            <td colspan="7" style="background-color: #fff7fa;">
+                                <div class="columns">
+                                    <div class="column is-7">
+                                        <p class="has-text-weight-bold mb-2">Букети в замовленні</p>
+                                        @foreach (var item in order.OrderItems)
+                                        {
+                                            <p>
+                                                @item.Product.Name —
+                                                @item.Quantity шт. × @item.UnitPrice.ToString("#,0.00") грн
+                                                = <strong>@((item.Quantity * item.UnitPrice).ToString("#,0.00")) грн</strong>
+                                            </p>
+                                        }
+                                    </div>
+                                    <div class="column">
+                                        <p class="has-text-weight-bold mb-2">Додатково</p>
+                                        <p>Листівка: @(order.CardText ?? "без листівки")</p>
+                                        <p>✉Пошта: @(order.Customer.Email ?? "не вказана")</p>
+                                        <p>
+                                            Статус:
+                                            <span class="tag is-light is-rounded @order.Status.ToColor()">@order.Status.ToUkrainian()</span>
+                                        </p>
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>

@@ -1,0 +1,134 @@
+﻿@model AdminViewModel
+
+<section id="overview" class="admin-section">
+    <h2 class="title is-4 mb-3">Огляд</h2>
+
+    <!-- ===== 5 карток ===== -->
+    <div class="columns is-multiline">
+        <div class="column is-one-fifth-desktop is-half-tablet">
+            <a href="/Admin?status=New#orders" class="box stat-card stat-pink">
+                <p class="stat-label">Нові замовлення</p>
+                <p class="stat-value">@Model.NewOrdersCount</p>
+                <p class="stat-hint">чекають обробки</p>
+            </a>
+        </div>
+
+        <div class="column is-one-fifth-desktop is-half-tablet">
+            <a href="/Admin?status=InProgress#orders" class="box stat-card stat-lilac">
+                <p class="stat-label">У роботі</p>
+                <p class="stat-value">@Model.InProgressCount</p>
+                <p class="stat-hint">зараз збираються</p>
+            </a>
+        </div>
+
+        <div class="column is-one-fifth-desktop is-half-tablet">
+            <a href="/Admin?status=Delivered#orders" class="box stat-card stat-mint">
+                <p class="stat-label">Виконано за місяць</p>
+                <p class="stat-value">@Model.DeliveredThisMonth.Count</p>
+                <p class="stat-hint">з 1-го числа</p>
+            </a>
+        </div>
+
+        <div class="column is-one-fifth-desktop is-half-tablet">
+            <div class="box stat-card stat-peach">
+                <p class="stat-label">Виторг за місяць</p>
+                <p class="stat-value is-size-4">@Model.RevenueThisMonth.ToString("#,0") грн</p>
+                <p class="stat-hint">за виконаними замовленнями</p>
+            </div>
+        </div>
+
+        <div class="column is-one-fifth-desktop is-half-tablet">
+            @if (Model.LowStockProducts.Count == 0)
+            {
+                <a href="#products" class="box stat-card stat-mint">
+                    <p class="stat-label">Склад</p>
+                    <p class="stat-value is-size-4">Все ✓</p>
+                    <p class="stat-hint">усе в наявності</p>
+                </a>
+            }
+            else
+            {
+                <a href="#products" class="box stat-card stat-warn">
+                    <p class="stat-label">Закінчуються</p>
+                    <p class="stat-value">@Model.LowStockProducts.Count</p>
+                    <p class="stat-hint">букетів менше 5 шт.</p>
+                </a>
+            }
+        </div>
+    </div>
+
+    <!-- ===== Два блоки під картками ===== -->
+    <div class="columns">
+        <!-- Найближчі доставки -->
+        <div class="column is-7">
+            <div class="box" style="height: 100%;">
+                <p class="title is-6 mb-3">Найближчі доставки</p>
+
+                @if (Model.UpcomingDeliveries.Count == 0)
+                {
+                    <p class="has-text-grey">Активних замовлень немає 🌿</p>
+                }
+                else
+                {
+                    <table class="table is-fullwidth is-narrow">
+                        <tbody>
+                            @foreach (var order in Model.UpcomingDeliveries)
+                            {
+                                <tr>
+                                    <td><strong>№@order.Id</strong></td>
+                                    <td>@order.Customer.FullName</td>
+                                    <td style="white-space: nowrap;">
+                                        @(order.DeliveryDate?.ToString("dd.MM HH:mm") ?? "—")
+                                    </td>
+                                    <td class="is-size-7 has-text-grey">@(order.DeliveryAddress ?? "самовивіз")</td>
+                                    <td>
+                                        <span class="tag is-light is-rounded @order.Status.ToColor()">@order.Status.ToUkrainian()</span>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                }
+            </div>
+        </div>
+
+        <!-- Потребують поповнення -->
+        <div class="column">
+            <div class="box" style="height: 100%;">
+                <p class="title is-6 mb-3">Потребують поповнення</p>
+
+                @if (Model.LowStockProducts.Count == 0)
+                {
+                    <p class="has-text-grey">Усі букети в достатній кількості</p>
+                }
+                else
+                {
+                    @foreach (var product in Model.LowStockProducts)
+                    {
+                        <div class="is-flex is-align-items-center mb-2">
+                            <div class="thumb mr-3" style="width: 40px; height: 40px;">
+                                @if (product.ImageUrl != null)
+                                {
+                                    <img src="@product.ImageUrl" alt="@product.Name" />
+                                }
+                                else
+                                {
+                                    <span>🌸</span>
+                                }
+                            </div>
+                            <span class="is-flex-grow-1">@product.Name</span>
+                            @if (product.StockQuantity == 0)
+                            {
+                                <span class="tag is-danger is-light is-rounded">немає</span>
+                            }
+                            else
+                            {
+                                <span class="tag is-warning is-light is-rounded">@product.StockQuantity шт.</span>
+                            }
+                        </div>
+                    }
+                }
+            </div>
+        </div>
+    </div>
+</section>

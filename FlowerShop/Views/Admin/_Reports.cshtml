@@ -1,0 +1,267 @@
+﻿@model AdminViewModel
+@{
+    var r = Model.Reports;
+}
+
+<section id="reports" class="admin-section">
+    <h2 class="title is-4 mb-3">Звіти</h2>
+
+    <form method="get" action="/Admin" data-keep-scroll class="box">
+        <div class="columns">
+            <div class="column">
+                <label class="label">Замовлення з</label>
+                <input class="input" type="date" name="DateFrom" value="@r.Filter.DateFrom?.ToString("yyyy-MM-dd")" />
+            </div>
+            <div class="column">
+                <label class="label">по</label>
+                <input class="input" type="date" name="DateTo" value="@r.Filter.DateTo?.ToString("yyyy-MM-dd")" />
+            </div>
+            <div class="column">
+                <label class="label">Статус замовлень</label>
+                <div class="select is-fullwidth">
+                    <select name="ReportStatus">
+                        <option value="">Усі</option>
+                        @foreach (var status in Enum.GetValues<OrderStatus>())
+                        {
+                            <option value="@status" selected="@(status == r.Filter.ReportStatus)">@status.ToUkrainian()</option>
+                        }
+                    </select>
+                </div>
+            </div>
+            <div class="column">
+                <label class="label">Ціна від, грн</label>
+                <input class="input" type="number" step="0.01" min="0" name="MinPrice" value="@r.Filter.MinPrice" />
+            </div>
+            <div class="column is-flex is-align-items-flex-end">
+                <button type="submit" class="button is-primary is-rounded is-fullwidth">Оновити звіти</button>
+            </div>
+        </div>
+    </form>
+
+    <div class="columns is-multiline">
+
+        <div class="column is-half">
+            <div class="box">
+                <p class="title is-5 mb-3">Сума кожного замовлення</p>
+                <div class="report-scroll">
+                    <table class="table is-fullwidth is-narrow">
+                        <thead><tr><th>№</th><th>Клієнт</th><th>Статус</th><th>Шт.</th><th>Сума</th></tr></thead>
+                        <tbody>
+                            @foreach (var row in r.OrderTotals)
+                            {
+                                <tr>
+                                    <td>@row.OrderId</td>
+                                    <td>@row.CustomerName</td>
+                                    <td>@row.Status.ToUkrainian()</td>
+                                    <td>@row.ItemsCount</td>
+                                    <td>@row.Total.ToString("#,0.00")</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="column is-half">
+            <div class="box">
+                <p class="title is-5 mb-3">Топ-5 букетів</p>
+                <table class="table is-fullwidth is-narrow">
+                    <thead><tr><th>Букет</th><th>Продано, шт.</th><th>На суму</th></tr></thead>
+                    <tbody>
+                        @foreach (var row in r.TopProducts)
+                        {
+                            <tr>
+                                <td>@row.ProductName</td>
+                                <td>@row.Quantity</td>
+                                <td>@row.Revenue.ToString("#,0.00")</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="column is-half">
+            <div class="box">
+                <p class="title is-5 mb-3">Продажі за категоріями</p>
+                <table class="table is-fullwidth is-narrow">
+                    <thead><tr><th>Категорія</th><th>Букетів</th><th>Продано, шт.</th><th>Виторг</th></tr></thead>
+                    <tbody>
+                        @foreach (var row in r.SalesByCategory)
+                        {
+                            <tr>
+                                <td>@row.CategoryName</td>
+                                <td>@row.ProductsCount</td>
+                                <td>@row.SoldQuantity</td>
+                                <td>@row.Revenue.ToString("#,0.00")</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="column is-half">
+            <div class="box">
+                <p class="title is-5 mb-3">Товари зі знижкою</p>
+                <table class="table is-fullwidth is-narrow">
+                    <thead><tr><th>Букет</th><th>Було</th><th>Знижка</th><th>Стало</th></tr></thead>
+                    <tbody>
+                        @foreach (var row in r.DiscountedProducts)
+                        {
+                            <tr>
+                                <td>@row.ProductName</td>
+                                <td>@row.OldPrice.ToString("#,0.00")</td>
+                                <td>@row.DiscountPercent%</td>
+                                <td><strong>@row.NewPrice.ToString("#,0.00")</strong></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="column is-half">
+            <div class="box">
+                <p class="title is-5 mb-3">Закінчуються на складі</p>
+                <table class="table is-fullwidth is-narrow">
+                    <thead><tr><th>Букет</th><th>Залишок</th></tr></thead>
+                    <tbody>
+                        @foreach (var product in r.LowStock)
+                        {
+                            <tr>
+                                <td>@product.Name</td>
+                                <td>@product.StockQuantity шт.</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="column is-half">
+            <div class="box">
+                <p class="title is-5 mb-3">Клієнти без замовлень</p>
+                @if (r.CustomersWithoutOrders.Count == 0)
+                {
+                    <p class="has-text-grey">Таких клієнтів немає</p>
+                }
+                else
+                {
+                    <table class="table is-fullwidth is-narrow">
+                        <thead><tr><th>Клієнт</th><th>Телефон</th></tr></thead>
+                        <tbody>
+                            @foreach (var customer in r.CustomersWithoutOrders)
+                            {
+                                <tr>
+                                    <td>@customer.FullName</td>
+                                    <td>@customer.Phone</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                }
+            </div>
+        </div>
+
+        <div class="column is-half">
+            <div class="box">
+                <p class="title is-5 mb-1">Замовлення за період</p>
+                <p class="has-text-grey mb-3">
+                    @r.Filter.DateFrom?.ToString("dd.MM.yyyy") – @r.Filter.DateTo?.ToString("dd.MM.yyyy"),
+                    статус: @(r.Filter.ReportStatus?.ToUkrainian() ?? "усі")
+                </p>
+                @if (r.OrdersInPeriod.Count == 0)
+                {
+                    <p class="has-text-grey">За цей період замовлень немає</p>
+                }
+                else
+                {
+                    <div class="report-scroll">
+                        <table class="table is-fullwidth is-narrow">
+                            <thead><tr><th>№</th><th>Дата</th><th>Клієнт</th><th>Статус</th><th>Сума</th></tr></thead>
+                            <tbody>
+                                @foreach (var order in r.OrdersInPeriod)
+                                {
+                                    <tr>
+                                        <td>@order.Id</td>
+                                        <td>@order.CreatedAt.ToString("dd.MM")</td>
+                                        <td>@order.Customer.FullName</td>
+                                        <td>@order.Status.ToUkrainian()</td>
+                                        <td>@order.Total.ToString("#,0.00")</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </div>
+        </div>
+
+        <div class="column is-half">
+            <div class="box">
+                <p class="title is-5 mb-3">Виторг по місяцях</p>
+                <table class="table is-fullwidth is-narrow">
+                    <thead><tr><th>Місяць</th><th>Замовлень</th><th>Виторг</th></tr></thead>
+                    <tbody>
+                        @foreach (var row in r.RevenueByMonth)
+                        {
+                            <tr>
+                                <td>@row.Month.ToString("00").@row.Year</td>
+                                <td>@row.OrdersCount</td>
+                                <td>@row.Revenue.ToString("#,0.00")</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="column is-half">
+            <div class="box">
+                <p class="title is-5 mb-3">Товари дорожчі за @r.Filter.MinPrice.ToString("#,0.##") грн</p>
+                <table class="table is-fullwidth is-narrow">
+                    <thead><tr><th>Букет</th><th>Ціна</th></tr></thead>
+                    <tbody>
+                        @foreach (var product in r.ExpensiveProducts)
+                        {
+                            <tr>
+                                <td>@product.Name</td>
+                                <td>@product.Price.ToString("#,0.00")</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="column is-half">
+            <div class="box">
+                <p class="title is-5 mb-3">Найактивніші клієнти</p>
+                @if (r.TopCustomers.Count == 0)
+                {
+                    <p class="has-text-grey">Замовлень ще немає</p>
+                }
+                else
+                {
+                    <table class="table is-fullwidth is-narrow">
+                        <thead><tr><th>Клієнт</th><th>Телефон</th><th>Замовлень</th><th>Витратив</th></tr></thead>
+                        <tbody>
+                            @foreach (var row in r.TopCustomers)
+                            {
+                                <tr>
+                                    <td>@row.CustomerName</td>
+                                    <td>@row.Phone</td>
+                                    <td>@row.OrdersCount</td>
+                                    <td>@row.TotalSpent.ToString("#,0.00")</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                }
+            </div>
+        </div>
+
+    </div>
+</section>

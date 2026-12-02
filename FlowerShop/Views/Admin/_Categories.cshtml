@@ -1,0 +1,94 @@
+﻿@model List<Category>
+
+<section id="categories" class="admin-section">
+    <!-- Заголовок блоку і кнопка «Додати» -->
+    <div class="level mb-3">
+        <div class="level-left">
+            <h2 class="title is-4">Категорії</h2>
+        </div>
+        <div class="level-right">
+            <button type="button" class="button is-primary is-rounded"
+                    data-open-modal="categoryModal" data-title="Нова категорія">
+                <span class="icon"><i class="fa-solid fa-plus"></i></span>
+                <span>Додати</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Таблиця категорій -->
+    <div class="box">
+        <table class="table is-fullwidth is-hoverable">
+            <thead>
+                <tr>
+                    <th>Назва</th>
+                    <th>Опис</th>
+                    <th class="has-text-centered">Товарів</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var category in Model)
+                {
+                    <tr>
+                        <td><strong>@category.Name</strong></td>
+                        <td class="has-text-grey">@category.Description</td>
+                        <td class="has-text-centered">
+                            <span class="tag is-primary is-light is-rounded">@category.ProductCategories.Count</span>
+                        </td>
+                        <td>
+                            <div class="buttons is-right">
+                                <!-- Редагувати: відкриває вікно, заповнене даними -->
+                                <button type="button" class="button is-small is-light is-rounded" title="Редагувати"
+                                        data-open-modal="categoryModal" data-title="Редагувати категорію"
+                                        data-values="@JsonSerializer.Serialize(new { category.Id, category.Name, category.Description })">
+                                    <span class="icon"><i class="fa-solid fa-pen"></i></span>
+                                </button>
+                                <!-- Видалити: з підтвердженням -->
+                                <form asp-action="DeleteCategory" asp-route-id="@category.Id" method="post"
+                                      data-confirm="Видалити категорію «@category.Name»? Товари залишаться, зникне лише їхній зв'язок з нею.">
+                                    <button type="submit" class="button is-small is-danger is-light is-rounded" title="Видалити">
+                                        <span class="icon"><i class="fa-solid fa-trash"></i></span>
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Спливаюче вікно з формою -->
+    <div id="categoryModal" class="modal">
+        <div class="modal-background" data-close-modal></div>
+        <form asp-action="SaveCategory" method="post" class="modal-card">
+            <header class="modal-card-head">
+                <p class="modal-card-title" data-modal-title>Нова категорія</p>
+                <button type="button" class="delete" data-close-modal aria-label="close"></button>
+            </header>
+            <section class="modal-card-body">
+                <input type="hidden" name="Id" value="0" data-default="0" />
+
+                <div class="field">
+                    <label class="label">Назва</label>
+                    <div class="control">
+                        <input class="input" name="Name" maxlength="50" required />
+                    </div>
+                </div>
+
+                <div class="field">
+                    <label class="label">Опис</label>
+                    <div class="control">
+                        <textarea class="textarea" name="Description" maxlength="255" rows="2"></textarea>
+                    </div>
+                </div>
+            </section>
+            <footer class="modal-card-foot">
+                <div class="buttons">
+                    <button type="submit" class="button is-primary is-rounded">Зберегти</button>
+                    <button type="button" class="button is-rounded" data-close-modal>Скасувати</button>
+                </div>
+            </footer>
+        </form>
+    </div>
+</section>

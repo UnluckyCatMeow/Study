@@ -1,0 +1,151 @@
+﻿@model CatalogViewModel
+@{
+    ViewData["Title"] = "Каталог";
+}
+
+<!-- Банер -->
+<section class="catalog-hero has-text-centered py-5 px-4">
+    <p class="title is-3 mb-2">Квітковий магазин</p>
+    <p class="subtitle is-6 has-text-grey">Свіжі букети з любов'ю</p>
+</section>
+
+<div id="catalog">
+    <!-- Пошук -->
+    <form method="get" action="/" data-keep-scroll class="mb-4" style="max-width: 640px; margin: 0 auto;">
+        @if (Model.CategoryId != null)
+        {
+            <input type="hidden" name="categoryId" value="@Model.CategoryId" />
+        }
+        <div class="field has-addons">
+            <div class="control has-icons-left is-expanded">
+                <input class="input is-rounded" name="search" value="@Model.Search" placeholder="Знайти букет..." />
+                <span class="icon is-left"><i class="fa-solid fa-magnifying-glass"></i></span>
+            </div>
+            <div class="control">
+                <button type="submit" class="button is-primary is-rounded">Знайти</button>
+            </div>
+        </div>
+    </form>
+
+    <!-- Категорії -->
+    <div class="buttons is-centered mb-5">
+        <a asp-action="Index" asp-route-search="@Model.Search" data-keep-scroll
+           class="button is-small is-rounded @(Model.CategoryId == null ? "is-primary" : "is-light")">
+            Усі
+        </a>
+        @foreach (var category in Model.Categories)
+        {
+            <a asp-action="Index" asp-route-categoryId="@category.Id" asp-route-search="@Model.Search" data-keep-scroll
+               class="button is-small is-rounded @(Model.CategoryId == category.Id ? "is-primary" : "is-light")">
+                @category.Name
+            </a>
+        }
+    </div>
+
+    <!-- Картки букетів -->
+    @if (Model.Products.Count == 0)
+    {
+        <div class="box has-text-centered has-text-grey p-6">
+            <span class="icon is-large has-text-primary"><i class="fa-solid fa-seedling fa-2x"></i></span>
+            <p class="mt-2">Нічого не знайдено. Спробуйте інший запит або категорію.</p>
+        </div>
+    }
+    else
+    {
+        <div class="columns is-multiline">
+            @foreach (var product in Model.Products)
+            {
+                <div class="column is-one-quarter-desktop is-one-third-tablet is-half-mobile">
+                    <div class="card product-card">
+                        <!-- Фото -->
+                        <div class="product-image @(product.StockQuantity == 0 ? "out-of-stock" : "")">
+                            @if (product.ImageUrl != null)
+                            {
+                                <img src="@product.ImageUrl" alt="@product.Name" />
+                            }
+                            else
+                            {
+                                <span class="icon is-large has-text-primary"><i class="fa-solid fa-spa fa-2x"></i></span>
+                            }
+                            @if (product.DiscountPercent > 0)
+                            {
+                                <span class="tag is-primary is-rounded discount">−@product.DiscountPercent%</span>
+                            }
+                        </div>
+
+                        <!-- Назва, опис, ціна -->
+                        <div class="card-content p-4">
+                            <p class="has-text-weight-bold">@product.Name</p>
+                            <p class="is-size-7 has-text-grey mb-2">@product.Description</p>
+                            @if (product.DiscountPercent > 0)
+                            {
+                                <span class="price-old is-size-7">@product.Price.ToString("#,0") грн</span>
+                            }
+                            <p class="is-size-5 has-text-weight-bold has-text-primary">@product.FinalPrice.ToString("#,0.##") грн</p>
+                        </div>
+
+                        <!-- Кнопка -->
+                        <div class="card-footer px-4 pb-4">
+                            @if (product.StockQuantity == 0)
+                            {
+                                <button class="button is-light is-rounded is-fullwidth" disabled>Немає в наявності</button>
+                            }
+                            else
+                            {
+                                <form asp-action="AddToCart" method="post" style="width: 100%;">
+                                    <input type="hidden" name="productId" value="@product.Id" />
+                                    <input type="hidden" name="returnUrl" value="@($"{Context.Request.Path}{Context.Request.QueryString}")" />
+                                    <button type="submit" class="button is-primary is-light is-rounded is-fullwidth">
+                                        <span class="icon"><i class="fa-solid fa-basket-shopping"></i></span>
+                                        <span>У кошик</span>
+                                    </button>
+                                </form>
+                            }
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>
+
+<!-- Перевірити замовлення -->
+<div id="check" class="box mt-6" style="max-width: 640px; margin-left: auto; margin-right: auto;">
+    <p class="title is-5 mb-3">Перевірити замовлення</p>
+
+    <form method="get" action="/" data-keep-scroll>
+        <div class="field has-addons">
+            <div class="control" style="width: 110px;">
+                <input class="input" type="number" name="checkId" min="1" placeholder="№" value="@Model.CheckId" required />
+            </div>
+            <div class="control is-expanded">
+                <input class="input" name="checkPhone" placeholder="+380XXXXXXXXX" value="@Model.CheckPhone" required />
+            </div>
+            <div class="control">
+                <button type="submit" class="button is-primary">Перевірити</button>
+            </div>
+        </div>
+    </form>
+
+    @if (Model.CheckId != null)
+    {
+        @if (Model.CheckedOrder != null)
+        {
+            <div class="notification is-light mt-3 mb-0">
+                Замовлення <strong>№@Model.CheckedOrder.Id</strong> —
+                <span class="tag is-light is-rounded @Model.CheckedOrder.Status.ToColor()">@Model.CheckedOrder.Status.ToUkrainian()</span>,
+                @if (Model.CheckedOrder.DeliveryDate != null)
+                {
+                    <span>отримання @Model.CheckedOrder.DeliveryDate.Value.ToString("dd.MM.yyyy о HH:mm")</span>
+                }
+                (@(Model.CheckedOrder.DeliveryAddress ?? "самовивіз"))
+            </div>
+        }
+        else
+        {
+            <div class="notification is-warning is-light mt-3 mb-0">
+                Замовлення не знайдено. Перевірте номер і телефон.
+            </div>
+        }
+    }
+</div>

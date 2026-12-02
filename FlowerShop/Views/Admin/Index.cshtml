@@ -1,0 +1,17 @@
+﻿@model AdminViewModel
+@{
+    ViewData["Title"] = "Панель магазину";
+    Layout = "_AdminLayout";
+}
+
+<partial name="_Overview" model="Model" />
+
+<partial name="_Orders" model="Model" />
+
+<partial name="_Products" model="Model" />
+
+<partial name="_Categories" model="Model.Categories" />
+
+<partial name="_Customers" model="Model.Customers" />
+
+<partial name="_Reports" model="Model" />

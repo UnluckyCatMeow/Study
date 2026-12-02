@@ -1,0 +1,156 @@
+﻿@model CartViewModel
+@{
+    ViewData["Title"] = "Кошик";
+}
+
+<h1 class="title is-4">Кошик</h1>
+
+@if (TempData["OrderId"] != null)
+{
+    <!-- ===== Замовлення оформлено ===== -->
+    <div class="box has-text-centered p-6" style="max-width: 560px; margin: 0 auto;">
+        <p class="is-size-1"></p>
+        <p class="title is-4">Дякуємо! Ваше замовлення №@TempData["OrderId"] прийнято</p>
+        <p class="has-text-grey mb-4">
+            Статус можна перевірити внизу каталогу за номером замовлення і телефоном.
+        </p>
+        <a href="/" class="button is-primary is-rounded">До каталогу</a>
+    </div>
+}
+else if (Model.Lines.Count == 0)
+{
+    <!-- ===== Порожній кошик ===== -->
+    <div class="box has-text-centered p-6" style="max-width: 560px; margin: 0 auto;">
+        <p class="is-size-1"></p>
+        <p class="title is-5">Кошик порожній</p>
+        <a href="/" class="button is-primary is-rounded">Обрати букет</a>
+    </div>
+}
+else
+{
+    <div class="columns">
+        <!-- ===== Товари в кошику ===== -->
+        <div class="column is-7">
+            <div class="box">
+                <table class="table is-fullwidth">
+                    <tbody>
+                        @foreach (var line in Model.Lines)
+                        {
+                            <tr>
+                                <td style="width: 70px;">
+                                    <div class="thumb">
+                                        @if (line.Product.ImageUrl != null)
+                                        {
+                                            <img src="@line.Product.ImageUrl" alt="@line.Product.Name" />
+                                        }
+                                        else
+                                        {
+                                            <span>🌸</span>
+                                        }
+                                    </div>
+                                </td>
+                                <td>
+                                    <strong>@line.Product.Name</strong>
+                                    <p class="is-size-7 has-text-grey">@line.Product.FinalPrice.ToString("#,0.##") грн / шт.</p>
+                                </td>
+                                <td style="width: 100px;">
+                                    <form asp-action="Update" method="post">
+                                        <input type="hidden" name="productId" value="@line.Product.Id" />
+                                        <input class="input is-small" type="number" name="quantity"
+                                               value="@line.Quantity" min="1" max="@line.Product.StockQuantity" data-autosubmit />
+                                    </form>
+                                </td>
+                                <td style="white-space: nowrap;">
+                                    <strong>@line.Sum.ToString("#,0.##") грн</strong>
+                                </td>
+                                <td>
+                                    <form asp-action="Remove" method="post">
+                                        <input type="hidden" name="productId" value="@line.Product.Id" />
+                                        <button type="submit" class="delete" title="Прибрати"></button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+
+                <div class="level">
+                    <div class="level-left has-text-grey">Доставка безкоштовна</div>
+                    <div class="level-right">
+                        <p class="title is-4">Разом: @Model.Total.ToString("#,0.##") грн</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== Оформлення замовлення ===== -->
+        <div class="column">
+            <div class="box">
+                <p class="title is-5">Оформлення замовлення</p>
+
+                @if (ViewBag.Error != null)
+                {
+                    <div class="notification is-danger is-light">@ViewBag.Error</div>
+                }
+
+                <form asp-action="Checkout" method="post">
+                    <div class="columns mb-0">
+                        <div class="column">
+                            <div class="field">
+                                <label class="label" asp-for="Checkout.LastName"></label>
+                                <input class="input" asp-for="Checkout.LastName" />
+                                <span class="help is-danger" asp-validation-for="Checkout.LastName"></span>
+                            </div>
+                        </div>
+                        <div class="column">
+                            <div class="field">
+                                <label class="label" asp-for="Checkout.FirstName"></label>
+                                <input class="input" asp-for="Checkout.FirstName" />
+                                <span class="help is-danger" asp-validation-for="Checkout.FirstName"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="field">
+                        <label class="label" asp-for="Checkout.Phone"></label>
+                        <input class="input" asp-for="Checkout.Phone" placeholder="+380XXXXXXXXX" />
+                        <span class="help is-danger" asp-validation-for="Checkout.Phone"></span>
+                    </div>
+
+                    <div class="field">
+                        <label class="label" asp-for="Checkout.Email"></label>
+                        <input class="input" asp-for="Checkout.Email" />
+                        <span class="help is-danger" asp-validation-for="Checkout.Email"></span>
+                    </div>
+
+                    <div class="field">
+                        <label class="label" asp-for="Checkout.DeliveryAddress"></label>
+                        <input class="input" asp-for="Checkout.DeliveryAddress" placeholder="вул. ..., буд. ..., кв. ..." />
+                        <span class="help is-danger" asp-validation-for="Checkout.DeliveryAddress"></span>
+                    </div>
+
+                    <div class="field">
+                        <label class="label" asp-for="Checkout.DeliveryDate"></label>
+                        <input class="input" asp-for="Checkout.DeliveryDate" type="datetime-local"
+                               min="@DateTime.Now.ToString("yyyy-MM-ddTHH:mm")" />
+                        <span class="help is-danger" asp-validation-for="Checkout.DeliveryDate"></span>
+                    </div>
+
+                    <div class="field">
+                        <label class="label" asp-for="Checkout.CardText"></label>
+                        <textarea class="textarea" asp-for="Checkout.CardText" rows="2" placeholder="Наприклад: «З днем народження!»"></textarea>
+                        <span class="help is-danger" asp-validation-for="Checkout.CardText"></span>
+                    </div>
+
+                    <button type="submit" class="button is-primary is-rounded is-fullwidth mt-4">
+                        Оформити замовлення
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+}
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
